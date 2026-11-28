@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { tokenize, parse, run, SAMPLE } from '../src/sql.js';
+
+const q = (s) => run(s, SAMPLE);
+test('tokenizer handles strings with quotes and operators', () => { const t = tokenize("select a from t where n <> 'it''s'"); assert.equal(t.at(-1).v, "it's"); assert.ok(t.some((x) => x.v === '<>')); });
+test('tokenizer rejects odd characters', () => assert.throws(() => tokenize('select # from t'), /Unexpected character/));
+test('parse builds the clauses', () => { const p = parse('select a, b from t where a > 1 order by b desc limit 3'); assert.equal(p.cols.length, 2); assert.equal(p.table, 't'); assert.equal(p.limit, 3); assert.equal(p.order[0].dir, 'desc'); });
+test('select star returns all columns and rows', () => { const r = q('select * from orders'); assert.equal(r.columns.length, 6); assert.equal(r.rows.length, 10); });
+test('where with and/or and precedence', () => { assert.equal(q("select id from orders where city = 'Giza' and qty > 1 or id = 1").rows.length, 4); assert.equal(q("select id from orders where city = 'Giza' and (qty > 1 or id = 1)").rows.length, 3); });
+test('arithmetic and aliases', () => { const r = q('select id, qty * price as total from orders where id = 3'); assert.deepEqual(r.columns, ['id', 'total']); assert.deepEqual(r.rows[0], [3, 320]); });
+test('null arithmetic and comparisons are null or false', () => { const r = q('select qty * price as t from orders where id = 10'); assert.equal(r.rows[0][0], null); assert.equal(q('select id from orders where qty > 0').rows.length, 9); });
+test('is null and is not null', () => { assert.equal(q('select id from orders where qty is null').rows.length, 1); assert.equal(q('select id from orders where qty is not null').rows.length, 9); });
+test('like and in', () => { assert.equal(q("select id from orders where customer like 'N%'").rows.length, 2); assert.equal(q("select id from orders where item in ('Desk', 'Shelf')").rows.length, 4); });
+test('order by multiple keys and limit', () => assert.deepEqual(q('select id from orders order by city asc, price desc, id asc limit 3').rows.map((x) => x[0]), [8, 4, 7]));
+test('whole-table aggregates', () => { const r = q('select count(*), sum(qty), min(price), max(price) from orders'); assert.deepEqual(r.rows[0], [10, 21, 35, 220]); });
+test('count of a column skips nulls', () => assert.equal(q('select count(qty) from orders').rows[0][0], 9));
+test('avg', () => assert.equal(q("select avg(price) from orders where item = 'Lamp'").rows[0][0], 35));
+test('group by with order', () => { const r = q('select city, count(*) as n, sum(qty * price) as revenue from orders group by city order by revenue desc'); assert.deepEqual(r.columns, ['city', 'n', 'revenue']); assert.equal(r.rows[0][0], 'Giza'); assert.equal(r.rows.length, 3); });
+test('aggregate on empty set', () => { const r = q("select count(*), sum(qty) from orders where city = 'Nowhere'"); assert.deepEqual(r.rows[0], [0, null]); });
+test('errors are readable', () => { assert.throws(() => q('select x from orders'), /Unknown column: x/); assert.throws(() => q('select * from nope'), /Unknown table: nope/); assert.throws(() => q('select * orders'), /Expected FROM/); assert.throws(() => q('select foo(id) from orders'), /Unknown function: foo/); assert.throws(() => q('select id from orders limit x'), /LIMIT needs a number/); });
