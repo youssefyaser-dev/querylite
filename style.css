@@ -1,0 +1,10 @@
+:root{--bg:#eef2f5;--panel:#fff;--ink:#1d2a33;--mut:#7a8994;--line:#d6dee4;--ac:#0b6e99;--hd:#e4edf2}
+[data-theme=dark]{--bg:#0f171d;--panel:#18232b;--ink:#e6eef3;--mut:#8aa0ae;--line:#2a3a46;--ac:#4cb8e6;--hd:#1f2e38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Source Sans 3',sans-serif}
+header{max-width:960px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-weight:700;font-size:26px}h1 span{color:var(--ac)}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer}#theme{width:36px;padding:0;height:34px}#run{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+main{max-width:960px;margin:auto;padding:0 24px 30px;display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}h2{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}aside h2:not(:first-child){margin-top:18px}
+.col{display:flex;justify-content:space-between;font:13px 'Source Code Pro',monospace;padding:2px 0}.col i{color:var(--mut);font-style:normal}#ex button{display:block;width:100%;text-align:left;margin-bottom:6px;font-size:13px;padding:6px 10px}
+textarea{width:100%;font:14px/1.6 'Source Code Pro',monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}.bar{display:flex;gap:12px;align-items:center;margin:10px 0}#info{color:var(--mut);font-size:13px}#info.err{color:#d9534f}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;font:13.5px 'Source Code Pro',monospace}th{background:var(--hd);text-align:left;padding:8px 14px;font-weight:500;color:var(--ac)}td{padding:7px 14px;border-top:1px solid var(--line)}td.n{text-align:right}.null{color:var(--mut);font-style:italic}
+@media(max-width:760px){main{grid-template-columns:1fr}}

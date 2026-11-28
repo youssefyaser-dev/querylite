@@ -1,0 +1,1 @@
+{ "name": "querylite", "version": "1.0.0", "description": "A small SQL engine: tokenizer, parser and executor for SELECT with WHERE, GROUP BY, aggregates, ORDER BY and LIMIT.", "type": "module", "scripts": { "test": "node --test", "start": "python3 -m http.server 8819" }, "license": "MIT" }
